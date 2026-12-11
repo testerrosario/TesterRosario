@@ -2720,7 +2720,7 @@
         }
 
         .wholesale-size-button.low span {
-            color: #d33b2f;
+            color: #d97706;
         }
 
         .wholesale-size-empty {
@@ -3937,8 +3937,8 @@
                         <p class="section-subtitle">Combiná fragancias, tamaños y cantidades para armar tu pedido.</p>
                     </div>
                 </div>
-                <details class="wholesale-info-card" open>
-                    <summary>Precios y condiciones mayoristas</summary>
+                <details class="wholesale-info-card">
+                    <summary>Conocé las condiciones</summary>
                     <div class="wholesale-info-grid">
                         <div class="wholesale-price"><span>100ML</span><strong>$26.500</strong></div>
                         <div class="wholesale-price"><span>50ML</span><strong>$21.000</strong></div>
@@ -4817,6 +4817,8 @@
                 return { label: `${count} disponibles`, low: count <= 10, count };
             }
 
+            if (key.includes("poco stock")) return { label: "Poco stock", low: true, count: Infinity };
+
             if (["si", "sí", "s", "disponible", "ok", "true", "x"].includes(key)) {
                 return { label: "Disponible", low: false, count: Infinity };
             }
@@ -5507,9 +5509,7 @@
 
         function getResellerProducts() {
             const products = new Map();
-            fragrances.filter(item => Number(item.stock) > 0).forEach(item => {
-                products.set(normalize(item.name), { name: item.name, options: [{ size: "100ML", mode: "instant", availability: { count: Number(item.stock), low: Number(item.stock) <= 10, label: `Entrega inmediata · ${item.stock} disponibles` } }] });
-            });
+
             wholesaleProducts.forEach(item => {
                 const key = normalize(item.name);
                 const product = products.get(key) || { name: item.name, options: [] };
@@ -5529,9 +5529,9 @@
             wholesaleTable.innerHTML = visible.length ? visible.map(item => `
                 <article class="wholesale-row"><strong class="wholesale-name">${item.name}</strong>
                 <div class="wholesale-size-list">${item.options.map(option => `
-                    <button class="wholesale-size-button" type="button" data-wholesale-add="${item.name}" data-wholesale-size="${option.size}" data-wholesale-mode="${option.mode}">
+                    <button class="wholesale-size-button ${option.availability.low ? "low" : ""}" type="button" data-wholesale-add="${item.name}" data-wholesale-size="${option.size}" data-wholesale-mode="${option.mode}">
                         <strong>${option.size} · ${formatPrice(getWholesaleItemPrice(option.size))}</strong>
-                        <span>${option.mode === "instant" ? "Entrega inmediata" : "Por encargue"} · ${option.availability.label}</span>
+                        <span>${option.availability.low ? "Poco stock" : "Disponible"}</span>
                     </button>`).join("")}</div></article>`).join("") : '<p class="empty-state" style="display:block">No encontramos fragancias con esa búsqueda.</p>';
         }
 
